@@ -227,8 +227,6 @@ function render() {
     });
   });
 
-  markerLayer.bringToFront();
-
   renderList();
   renderLegend();
 }

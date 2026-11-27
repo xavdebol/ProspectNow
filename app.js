@@ -191,10 +191,10 @@ function updateRadiusCircle() {
   radiusLayer.clearLayers();
 
   if (!searchCenter || searchRadiusKm === null) {
-    return;
+    return null;
   }
 
-  L.circle(
+  const circle = L.circle(
     [searchCenter.lat, searchCenter.lon],
     {
       radius: searchRadiusKm * 1000,
@@ -205,6 +205,8 @@ function updateRadiusCircle() {
       fillOpacity: 0.06
     }
   ).addTo(radiusLayer);
+
+  return circle;
 }
 
 function render() {
@@ -631,9 +633,16 @@ let center = await geocode(city);
 // Activation immédiate de la zone
 searchCenter = center;
 searchRadiusKm = km;
+const circle = updateRadiusCircle();
 
-// Affichage immédiat du cercle bleu
-updateRadiusCircle();
+if (circle) {
+  map.fitBounds(circle.getBounds(), {
+    padding: [20, 20],
+    maxZoom: 14
+  });
+}
+
+render();
 
 // Centrage de la carte sur la commune et son rayon
 const circleBounds = L.circle(

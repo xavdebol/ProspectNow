@@ -27,7 +27,7 @@ function openEditor(s=null){activeId=s?.id||null;$("dialogHeading").textContent=
 function saveForm(e){e.preventDefault();let id=$("siteId").value;let obj=normalizeSite({id:id||crypto.randomUUID(),name:$("siteName").value.trim(),address:$("siteAddress").value.trim(),phone:$("sitePhone").value.trim(),email:$("siteEmail").value.trim(),website:$("siteWebsite").value.trim(),status:$("siteStatus").value,notes:$("siteNotes").value.trim(),lat:$("siteLat").value,lon:$("siteLon").value,source:"manual"});if(!obj.name||!Number.isFinite(obj.lat)||!Number.isFinite(obj.lon)){alert("Nom, latitude et longitude sont nécessaires.");return}let idx=sites.findIndex(s=>s.id===id);if(idx>=0)sites[idx]=obj;else sites.push(obj);save();$("siteDialog").close();render();selectSite(obj.id)}
 async function geocode(q){let url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=fr&q="+encodeURIComponent(q);let r=await fetch(url);if(!r.ok)throw Error("Le service de géocodage est indisponible.");let data=await r.json();if(!data.length)throw Error("Commune introuvable. Essaie avec le département ou « France ».");return {lat:+data[0].lat,lon:+data[0].lon,label:data[0].display_name}}
 async function findIndustrial(lat,lon,km){
-  const radius=Math.round(km*1000);
+  const radius=Math.round(km*1);
   // Ciblage des sites industriels, entrepôts, centres commerciaux et acteurs automobiles.
   // Les tags génériques de boutiques et d'artisans sont volontairement exclus.
   const query=`[out:json][timeout:60];(

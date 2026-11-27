@@ -134,6 +134,12 @@ function isInsideSearchRadius(site) {
 }
 
 function getVisibleSites() {
+  // Aucune recherche lancée : ne rien afficher
+  if (!searchCenter || searchRadiusKm === null) {
+    return [];
+  }
+
+  // Après une recherche : afficher uniquement les sites dans le rayon
   return sites.filter(isInsideSearchRadius);
 }
 

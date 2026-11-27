@@ -701,6 +701,7 @@ let data = await findIndustrial(center.lat, center.lon, km);
       `${added} nouveau(x) ajouté(s).`;
 
   } catch (err) {
+    console.error("Erreur ProspectNow :", err);
     $("mapNotice").textContent = err.message;
     alert(err.message);
 

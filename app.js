@@ -441,19 +441,13 @@ async function findIndustrial(lat, lon, km) {
   const radius = Math.round(km * 1000);
 
   const query = `
-    [out:json][timeout:60];
+    [out:json][timeout:25];
     (
-      nwr(around:${radius},${lat},${lon})["landuse"="industrial"];
+      nwr(around:${radius},${lat},${lon})["landuse"~"^(industrial|depot)$"];
       nwr(around:${radius},${lat},${lon})["industrial"];
       nwr(around:${radius},${lat},${lon})["man_made"="works"];
-      nwr(around:${radius},${lat},${lon})["building"="industrial"];
-      nwr(around:${radius},${lat},${lon})["building"="warehouse"];
-      nwr(around:${radius},${lat},${lon})["landuse"="depot"];
-      nwr(around:${radius},${lat},${lon})["industrial"="warehouse"];
-      nwr(around:${radius},${lat},${lon})["shop"="mall"];
-      nwr(around:${radius},${lat},${lon})["shop"="car"];
-      nwr(around:${radius},${lat},${lon})["shop"="car_repair"];
-      nwr(around:${radius},${lat},${lon})["shop"="truck"];
+      nwr(around:${radius},${lat},${lon})["building"~"^(industrial|warehouse)$"];
+      nwr(around:${radius},${lat},${lon})["shop"~"^(mall|car|car_repair|truck)$"];
       nwr(around:${radius},${lat},${lon})["office"="logistics"];
       nwr(around:${radius},${lat},${lon})["warehouse"];
     );
@@ -468,32 +462,38 @@ async function findIndustrial(lat, lon, km) {
   let last;
 
   for (const ep of endpoints) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+
     try {
       const r = await fetch(ep, {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded"
         },
-        body: "data=" + encodeURIComponent(query)
+        body: "data=" + encodeURIComponent(query),
+        signal: controller.signal
       });
 
       if (!r.ok) {
-        throw Error(
-          "Recherche cartographique momentanément indisponible (HTTP " +
-          r.status + ")."
-        );
+        throw Error("Serveur Overpass HTTP " + r.status);
       }
 
       return await r.json();
 
     } catch (e) {
       last = e;
+    } finally {
+      clearTimeout(timer);
     }
   }
 
-  throw last || Error("Recherche impossible");
-}
+  if (last?.name === "AbortError") {
+    throw Error("Les serveurs cartographiques ne répondent pas. Réessaie dans quelques instants.");
+  }
 
+  throw Error("Recherche cartographique impossible : " + (last?.message || "erreur inconnue"));
+}
 
 // --------------------------------------------------
 // CLASSIFICATION DES ÉTABLISSEMENTS
@@ -625,14 +625,35 @@ $("searchForm").addEventListener("submit", async e => {
   $("mapNotice").textContent = "Géocodage de la commune…";
 
   try {
-    // 1. Géocodage
-    let center = await geocode(city);
+// 1. Géocodage
+let center = await geocode(city);
 
-    $("mapNotice").textContent =
-      "Recherche des sites industriels dans le rayon…";
+// Activation immédiate de la zone
+searchCenter = center;
+searchRadiusKm = km;
 
-    // 2. Recherche Overpass
-    let data = await findIndustrial(center.lat, center.lon, km);
+// Affichage immédiat du cercle bleu
+updateRadiusCircle();
+
+// Centrage de la carte sur la commune et son rayon
+const circleBounds = L.circle(
+  [center.lat, center.lon],
+  { radius: km * 1000 }
+).getBounds();
+
+map.fitBounds(circleBounds, {
+  padding: [20, 20],
+  maxZoom: 14
+});
+
+// Affichage des prospects déjà enregistrés dans cette zone
+render();
+
+$("mapNotice").textContent =
+  "Recherche des sites industriels dans le rayon…";
+
+// 2. Recherche Overpass
+let data = await findIndustrial(center.lat, center.lon, km);
 
     // 3. Conversion des résultats
     let fresh = convertOverpass(data);
@@ -663,26 +684,8 @@ $("searchForm").addEventListener("submit", async e => {
 
     save();
 
-    // 6. Activation de la nouvelle zone de recherche
-    searchCenter = center;
-    searchRadiusKm = km;
-
-    // 7. Mise à jour du cercle
-    updateRadiusCircle();
-
     // 8. Affichage uniquement des sites dans la zone
     render();
-
-    // 9. Carte centrée sur la commune et cadrée sur le rayon
-    const circleBounds = L.circle(
-      [center.lat, center.lon],
-      { radius: km * 1000 }
-    ).getBounds();
-
-    map.fitBounds(circleBounds, {
-      padding: [20, 20],
-      maxZoom: 14
-    });
 
     $("mapNotice").textContent =
       `${inRadius.length} site(s) trouvé(s) dans un rayon de ${km} km autour de ${city}. ` +

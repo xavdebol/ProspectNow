@@ -633,14 +633,18 @@ let center = await geocode(city);
 // Activation immédiate de la zone
 searchCenter = center;
 searchRadiusKm = km;
-const circle = updateRadiusCircle();
+updateRadiusCircle();
 
-if (circle) {
-  map.fitBounds(circle.getBounds(), {
-    padding: [20, 20],
-    maxZoom: 14
-  });
-}
+// Calcul des limites géographiques sans utiliser le cercle Leaflet
+const bounds = L.latLng(
+  center.lat,
+  center.lon
+).toBounds(km * 2000);
+
+map.fitBounds(bounds, {
+  padding: [20, 20],
+  maxZoom: 14
+});
 
 render();
 

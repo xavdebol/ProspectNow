@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b3a">
+  <title>ProspectNow</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">PN</div><div><h1>ProspectNow</h1><p>Prospection industrielle géolocalisée</p></div></div>
+    <div class="header-actions">
+      <button id="exportBtn" class="button secondary">Exporter CSV</button>
+      <button id="addBtn" class="button primary">＋ Ajouter un site</button>
+    </div>
+  </header>
+  <main>
+    <section class="search-panel">
+      <form id="searchForm">
+        <label class="field location-field"><span>Ville ou village</span><input id="cityInput" placeholder="Ex. Daux, France" autocomplete="off" required></label>
+        <label class="field radius-field"><span>Rayon (km)</span><input id="radiusInput" type="number" min="1" max="100" value="20" required></label>
+        <button class="button primary search-button" type="submit" id="searchBtn">Rechercher les sites</button>
+      </form>
+      <p class="hint">Recherche à partir des données cartographiques OpenStreetMap. Les coordonnées de contact peuvent être incomplètes.</p>
+    </section>
+    <section class="workspace">
+      <aside class="sidebar">
+        <div class="list-head"><div><h2>Sites industriels</h2><p id="resultCount">Aucun résultat</p></div>
+          <select id="statusFilter" aria-label="Filtrer par statut"><option value="all">Tous les statuts</option></select>
+        </div>
+        <div id="statusLegend" class="legend"></div>
+        <div id="siteList" class="site-list"><div class="empty">Lance une recherche pour afficher les sites.</div></div>
+      </aside>
+      <div class="map-wrap"><div id="map" aria-label="Carte des sites industriels"></div><div id="mapNotice" class="map-notice">Saisis une commune et lance la recherche.</div></div>
+    </section>
+  </main>
+  <dialog id="siteDialog">
+    <form id="siteForm" method="dialog">
+      <div class="dialog-title"><h2 id="dialogHeading">Fiche du site</h2><button type="button" class="icon-button" id="closeDialog" aria-label="Fermer">×</button></div>
+      <input type="hidden" id="siteId">
+      <label class="field"><span>Nom du site / entreprise *</span><input id="siteName" required></label>
+      <label class="field"><span>Adresse</span><input id="siteAddress"></label>
+      <div class="two-fields">
+        <label class="field"><span>Téléphone</span><input id="sitePhone" type="tel"></label>
+        <label class="field"><span>E-mail</span><input id="siteEmail" type="email"></label>
+      </div>
+      <label class="field"><span>Site internet</span><input id="siteWebsite" type="url" placeholder="https://"></label>
+      <label class="field"><span>Statut</span><select id="siteStatus"></select></label>
+      <label class="field"><span>Notes / historique</span><textarea id="siteNotes" rows="3"></textarea></label>
+      <div class="two-fields">
+        <label class="field"><span>Latitude</span><input id="siteLat" type="number" step="any" required></label>
+        <label class="field"><span>Longitude</span><input id="siteLon" type="number" step="any" required></label>
+      </div>
+      <div class="dialog-actions"><button type="button" id="deleteBtn" class="button danger">Supprimer</button><span class="spacer"></span><button type="button" id="wazeBtn" class="button secondary">Ouvrir Waze</button><button type="submit" class="button primary">Enregistrer</button></div>
+    </form>
+  </dialog>
+  <footer>ProspectNow · Données OpenStreetMap · Les données enregistrées dans cette première version restent sur cet appareil/navigateur.</footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

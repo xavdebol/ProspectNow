@@ -664,20 +664,38 @@ $("mapNotice").textContent =
 // 2. Recherche Overpass
 let data = await findIndustrial(center.lat, center.lon, km);
 
-    // 3. Conversion des résultats
-    let fresh = convertOverpass(data);
+console.log("DIAGNOSTIC - Commune :", city);
+console.log("DIAGNOSTIC - Centre :", center);
+console.log("DIAGNOSTIC - Rayon :", km, "km");
+console.log("DIAGNOSTIC - Résultats Overpass :", data.elements?.length);
 
-    // 4. Filtrage STRICT par distance réelle
-    let inRadius = fresh.filter(s => {
-      const distance = distanceMeters(
-        center.lat,
-        center.lon,
-        s.lat,
-        s.lon
-      );
+// 3. Conversion des résultats
+let fresh = convertOverpass(data);
 
-      return distance <= km * 1000;
-    });
+console.log("DIAGNOSTIC - Après conversion :", fresh.length);
+
+// 4. Filtrage STRICT par distance réelle
+let inRadius = fresh.filter(s => {
+  const distance = distanceMeters(
+    center.lat,
+    center.lon,
+    s.lat,
+    s.lon
+  );
+
+  return distance <= km * 1000;
+});
+
+console.log("DIAGNOSTIC - Après filtrage :", inRadius.length);
+
+console.table(fresh.slice(0, 10).map(s => ({
+  nom: s.name,
+  latitude: s.lat,
+  longitude: s.lon,
+  distance_km: (
+    distanceMeters(center.lat, center.lon, s.lat, s.lon) / 1000
+  ).toFixed(2)
+})));
 
     // 5. Ajout des nouveaux prospects sans effacer les anciens
     let existing = new Set(sites.map(s => s.id));

@@ -636,15 +636,10 @@ searchRadiusKm = km;
 updateRadiusCircle();
 
 // Calcul des limites géographiques sans utiliser le cercle Leaflet
-const bounds = L.latLng(
-  center.lat,
-  center.lon
-).toBounds(km * 2000);
-
-map.fitBounds(bounds, {
-  padding: [20, 20],
-  maxZoom: 14
-});
+map.setView(
+  [center.lat, center.lon],
+  km <= 5 ? 13 : km <= 10 ? 12 : 11
+);
 
 render();
 

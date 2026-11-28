@@ -459,7 +459,7 @@ const query = `
     nwr(around:${radius},${lat},${lon})["industrial"="warehouse"];
 
     // COMMERCE ET FOURNITURES B2B
-    nwr(around:${radius},${lat},${lon})["shop"~"^(mall|car|car_repair|truck|trade|wholesale|machinery|tool_hire)$"];
+    nwr(around:${radius},${lat},${lon})["shop"~"^(mall|car|truck|trade|wholesale|machinery|tool_hire)$"];
 
     // SERVICES TECHNIQUES ET MAINTENANCE
     nwr(around:${radius},${lat},${lon})["craft"~"^(hvac|electrician|industrial|cleaning|plumber)$"];

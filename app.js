@@ -473,9 +473,9 @@ const query = `
 
 
 const endpoints = [
-  "https://ovp.dresel.systems/api/interpreter"
+  "https://ovp.dresel.systems/api/interpreter",
    "https://overpass-api.de/api/interpreter",
-   "https://overpass.private.coffee/api/interpreter",
+   "https://overpass.private.coffee/api/interpreter"
 ];
 
   let errors = [];

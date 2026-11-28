@@ -459,8 +459,8 @@ async function findIndustrial(lat, lon, km) {
 
 const endpoints = [
   "https://overpass-api.de/api/interpreter",
-  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-  "https://overpass.private.coffee/api/interpreter"
+  "https://overpass.private.coffee/api/interpreter",
+  "https://ovp.dresel.systems/api/interpreter"
 ];
 
   let errors = [];

@@ -458,8 +458,8 @@ async function findIndustrial(lat, lon, km) {
   `;
 
 const endpoints = [
-  "https://overpass-api.de/api/interpreter",
-  "https://overpass.private.coffee/api/interpreter",
+  //"https://overpass-api.de/api/interpreter",
+  //"https://overpass.private.coffee/api/interpreter",
   "https://ovp.dresel.systems/api/interpreter"
 ];
 

@@ -443,24 +443,39 @@ async function geocode(q) {
 async function findIndustrial(lat, lon, km) {
   const radius = Math.round(km * 1000);
 
-  const query = `
-    [out:json][timeout:40];
-    (
-      nwr(around:${radius},${lat},${lon})["landuse"~"^(industrial|depot)$"];
-      nwr(around:${radius},${lat},${lon})["industrial"];
-      nwr(around:${radius},${lat},${lon})["man_made"="works"];
-      nwr(around:${radius},${lat},${lon})["building"~"^(industrial|warehouse)$"];
-      nwr(around:${radius},${lat},${lon})["shop"~"^(mall|car|car_repair|truck)$"];
-      nwr(around:${radius},${lat},${lon})["office"="logistics"];
-      nwr(around:${radius},${lat},${lon})["warehouse"];
-    );
-    out center tags;
-  `;
+ 
+const query = `
+  [out:json][timeout:40];
+  (
+    // INDUSTRIE ET PRODUCTION
+    nwr(around:${radius},${lat},${lon})["landuse"~"^(industrial|depot)$"];
+    nwr(around:${radius},${lat},${lon})["industrial"];
+    nwr(around:${radius},${lat},${lon})["man_made"="works"];
+    nwr(around:${radius},${lat},${lon})["building"~"^(industrial|warehouse)$"];
+
+    // LOGISTIQUE ET TRANSPORT
+    nwr(around:${radius},${lat},${lon})["office"~"^(logistics|transport)$"];
+    nwr(around:${radius},${lat},${lon})["warehouse"];
+    nwr(around:${radius},${lat},${lon})["industrial"="warehouse"];
+
+    // COMMERCE ET FOURNITURES B2B
+    nwr(around:${radius},${lat},${lon})["shop"~"^(mall|car|car_repair|truck|trade|wholesale|machinery|tool_hire)$"];
+
+    // SERVICES TECHNIQUES ET MAINTENANCE
+    nwr(around:${radius},${lat},${lon})["craft"~"^(hvac|electrician|industrial|cleaning|plumber)$"];
+
+    // LOCATION DE MATÉRIEL
+    nwr(around:${radius},${lat},${lon})["amenity"="vehicle_rental"];
+
+  );
+  out center tags;
+`;
+
 
 const endpoints = [
-  //"https://overpass-api.de/api/interpreter",
-  //"https://overpass.private.coffee/api/interpreter",
   "https://ovp.dresel.systems/api/interpreter"
+   "https://overpass-api.de/api/interpreter",
+   "https://overpass.private.coffee/api/interpreter",
 ];
 
   let errors = [];

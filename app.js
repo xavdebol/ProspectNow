@@ -435,6 +435,7 @@ async function geocode(q) {
 }
 
 
+
 // --------------------------------------------------
 // RECHERCHE OVERPASS
 // --------------------------------------------------
@@ -443,7 +444,7 @@ async function findIndustrial(lat, lon, km) {
   const radius = Math.round(km * 1000);
 
   const query = `
-    [out:json][timeout:25];
+    [out:json][timeout:40];
     (
       nwr(around:${radius},${lat},${lon})["landuse"~"^(industrial|depot)$"];
       nwr(around:${radius},${lat},${lon})["industrial"];
@@ -461,14 +462,16 @@ async function findIndustrial(lat, lon, km) {
     "https://overpass.kumi.systems/api/interpreter"
   ];
 
-  let last;
+  let errors = [];
 
   for (const ep of endpoints) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 30000);
+    const timer = setTimeout(() => controller.abort(), 45000);
 
     try {
-      const r = await fetch(ep, {
+      console.log("ProspectNow : tentative Overpass", ep);
+
+      const response = await fetch(ep, {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded"
@@ -477,24 +480,45 @@ async function findIndustrial(lat, lon, km) {
         signal: controller.signal
       });
 
-      if (!r.ok) {
-        throw Error("Serveur Overpass HTTP " + r.status);
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
       }
 
-      return await r.json();
+      const data = await response.json();
+
+      if (!data || !Array.isArray(data.elements)) {
+        throw new Error("Réponse Overpass invalide");
+      }
+
+      console.log(
+        "ProspectNow : réponse Overpass reçue :",
+        data.elements.length,
+        "éléments"
+      );
+
+      return data;
 
     } catch (e) {
-      last = e;
+      const message = e.name === "AbortError"
+        ? "Délai dépassé (45 secondes)"
+        : e.message || "Erreur inconnue";
+
+      console.error(
+        "ProspectNow : échec du serveur",
+        ep,
+        message
+      );
+
+      errors.push(ep + " : " + message);
+
     } finally {
       clearTimeout(timer);
     }
   }
 
-  if (last?.name === "AbortError") {
-    throw Error("Les serveurs cartographiques ne répondent pas. Réessaie dans quelques instants.");
-  }
-
-  throw Error("Recherche cartographique impossible : " + (last?.message || "erreur inconnue"));
+  throw new Error(
+    "Échec des serveurs Overpass :\n" + errors.join("\n")
+  );
 }
 
 // --------------------------------------------------

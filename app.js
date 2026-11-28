@@ -627,32 +627,22 @@ $("searchForm").addEventListener("submit", async e => {
   $("mapNotice").textContent = "Géocodage de la commune…";
 
   try {
-// 1. Géocodage
+
+ // 1. Géocodage
 let center = await geocode(city);
 
 // Activation immédiate de la zone
 searchCenter = center;
 searchRadiusKm = km;
+
+// Dessine le cercle bleu existant
 updateRadiusCircle();
 
-// Calcul des limites géographiques sans utiliser le cercle Leaflet
+// Centrage de la carte sur la commune
 map.setView(
   [center.lat, center.lon],
   km <= 5 ? 13 : km <= 10 ? 12 : 11
 );
-
-render();
-
-// Centrage de la carte sur la commune et son rayon
-const circleBounds = L.circle(
-  [center.lat, center.lon],
-  { radius: km * 1000 }
-).getBounds();
-
-map.fitBounds(circleBounds, {
-  padding: [20, 20],
-  maxZoom: 14
-});
 
 // Affichage des prospects déjà enregistrés dans cette zone
 render();

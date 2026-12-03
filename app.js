@@ -163,20 +163,37 @@ function createPin(s) {
 function wazeUrl(s) {
   return `https://waze.com/ul?ll=${encodeURIComponent(s.lat + "," + s.lon)}&navigate=yes`;
 }
+function phoneUrl(s) {
+  const tel = String(s.phone || "")
+    .replace(/[^\d+]/g, "")
+    .replace(/(?!^)\+/g, "");
+
+  return /\d/.test(tel) ? `tel:${tel}` : "";
+}
 
 function popupHtml(s) {
   return `
     <div class="popup-title">${esc(s.name)}</div>
+
     <div class="popup-address">
       ${esc(s.category || "Site professionnel")} ·
       ${esc(s.address || "Adresse non renseignée")}
     </div>
+
     <a class="popup-action" href="${wazeUrl(s)}" target="_blank" rel="noopener">
       Itinéraire Waze
     </a>
+
+    ${phoneUrl(s) ? `
+      <a class="popup-action" href="${esc(phoneUrl(s))}">
+        Appeler ${esc(s.phone)}
+      </a>
+    ` : ""}
+
     <button class="popup-action" data-edit="${esc(s.id)}">
       Modifier la fiche
     </button>
+
     <select class="popup-select" data-status="${esc(s.id)}">
       ${STATUS.map(x => `
         <option value="${x.id}" ${x.id === s.status ? "selected" : ""}>
@@ -186,6 +203,7 @@ function popupHtml(s) {
     </select>
   `;
 }
+
 
 function updateRadiusCircle() {
   radiusLayer.clearLayers();
